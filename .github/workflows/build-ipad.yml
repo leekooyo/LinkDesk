@@ -1,0 +1,23 @@
+name: Build LinkDesk iPad
+"on": workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ipad:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install iOS platform
+        run: xcodebuild -downloadPlatform iOS
+      - name: Build and open LinkDesk on iPad Simulator
+        env:
+          LINKDESK_SIMULATOR_TEST: '1'
+        run: bash ./iPad/build-macos.sh "$RUNNER_TEMP/LinkDesk-build"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinkDesk-iPad-unsigned
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/LinkDesk-build/LinkDesk-iPad-unsigned.ipa
+            ${{ runner.temp }}/LinkDesk-build/iPad-*.png

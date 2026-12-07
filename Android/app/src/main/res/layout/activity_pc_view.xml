@@ -1,0 +1,42 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#10131A">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
+        android:gravity="center_vertical" android:paddingLeft="20dp" android:paddingRight="10dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="@string/linkdesk_computers"
+            android:textColor="#F4F6FA" android:textSize="24sp" android:fontFamily="sans-serif-medium" />
+
+        <ImageButton
+            android:id="@+id/helpButton" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:padding="12dp" android:scaleType="fitCenter"
+            android:contentDescription="@string/linkdesk_guide" android:src="@drawable/ic_help" />
+
+        <ImageButton
+            android:id="@+id/settingsButton" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:padding="12dp" android:scaleType="fitCenter"
+            android:contentDescription="@string/linkdesk_settings" android:src="@drawable/ic_settings" />
+
+        <ImageButton
+            android:id="@+id/manuallyAddPc" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:padding="12dp" android:scaleType="fitCenter"
+            android:contentDescription="@string/linkdesk_add" android:src="@drawable/ic_add" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <FrameLayout android:id="@+id/pcFragmentContainer" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <RelativeLayout android:id="@+id/no_pc_found_layout" android:layout_gravity="center"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp">
+            <ProgressBar android:id="@+id/pcs_loading" android:layout_centerHorizontal="true"
+                android:layout_width="28dp" android:layout_height="28dp" android:indeterminateTint="#76A7FF" />
+            <TextView android:id="@+id/searchTitle" android:layout_below="@id/pcs_loading"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:gravity="center" android:text="@string/searching_pc" android:textColor="#F4F6FA" android:textSize="18sp" />
+            <TextView android:layout_below="@id/searchTitle" android:layout_marginTop="8dp" android:gravity="center"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/linkdesk_hint" android:textColor="#B8C3D2" android:textSize="14sp" />
+        </RelativeLayout>
+    </FrameLayout>
+</LinearLayout>
