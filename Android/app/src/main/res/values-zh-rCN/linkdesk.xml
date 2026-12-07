@@ -1,0 +1,7 @@
+<resources>
+    <string name="linkdesk_computers">我的电脑</string>
+    <string name="linkdesk_add">添加电脑</string>
+    <string name="linkdesk_settings">设置</string>
+    <string name="linkdesk_guide">连接指南</string>
+    <string name="linkdesk_hint">跨网连接时，可用电脑的 Tailscale 地址添加设备。</string>
+</resources>

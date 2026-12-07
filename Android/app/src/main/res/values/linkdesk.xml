@@ -1,0 +1,7 @@
+<resources>
+    <string name="linkdesk_computers">My computers</string>
+    <string name="linkdesk_add">Add computer</string>
+    <string name="linkdesk_settings">Settings</string>
+    <string name="linkdesk_guide">Setup guide</string>
+    <string name="linkdesk_hint">Away from home? Add your computer using its Tailscale address.</string>
+</resources>
