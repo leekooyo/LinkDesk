@@ -1,0 +1,26 @@
+LinkDesk for Windows is a modified Moonlight Qt client. The accompanying
+LinkDesk source delivery contains its modifications and upstream source pins.
+
+Moonlight Qt 6.2.0 and its submodules:
+https://github.com/moonlight-stream/moonlight-qt/tree/v6.2.0
+
+Windows multimedia, TLS, controller, and graphics libraries are from
+moonlight-qt-deps v19. This tree identifies component revisions, build
+flags, patches, and the Windows CI toolchain (Vulkan SDK 1.4.363.0).
+https://github.com/moonlight-stream/moonlight-qt-deps/tree/79621271459ebb945343f58d7acd6ad24d402c38
+
+This product includes software developed by the FreeType Project.
+https://freetype.org/
+SDL_ttf references its FreeType and HarfBuzz sources here:
+https://github.com/libsdl-org/SDL_ttf/tree/a883e490e30fb44a5336ea3dcb990c6982c5216f/external
+
+Qt 6.11.3 (MSVC 2022 x64). The Qt-SBOM directory contains the Qt project's
+component and license records for the SDK modules used during packaging.
+https://download.qt.io/archive/qt/6.11/6.11.3/single/
+
+The optional Sunshine package is the original unmodified upstream MSI.
+It is bundled in the Windows installer, not in the client ZIP.
+https://github.com/SunshineStream/Sunshine/releases/tag/v2026.914.233613
+
+Microsoft Visual C++ runtime files are redistributed from Visual Studio.
+https://visualstudio.microsoft.com/license-terms/
