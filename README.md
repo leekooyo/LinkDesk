@@ -29,7 +29,7 @@
 | --- | --- |
 | **Android** | 在设备上下载并打开 APK。如果系统询问是否允许安装未知应用，只为这次打开 APK 的浏览器或文件管理器授权。安装后从应用列表打开「轻连」，进入「我的电脑」。 |
 | **另一台 Windows 电脑** | 运行同一个 EXE，安装默认的 **LinkDesk 客户端**，从开始菜单打开 LinkDesk。仅用来控制其他电脑时，无需在这台控制端另外安装 Sunshine。 |
-| **iPad，有 Windows 电脑** | 在 Windows 下载上面的 IPA。按 Impactor 的 Windows 安装说明准备 Apple 设备驱动。用 USB 连接并解锁 iPad，按提示信任电脑。在 Impactor 中选择自己的 iPad 和该 IPA，用自己的 Apple 开发签名完成安装。若系统要求，按提示启用开发者模式或信任对应的开发者。打开「轻连」时允许访问本地网络。[Impactor 项目与安装说明](https://github.com/MiniVoidyy/Impactor) |
+| **iPad，有 Windows 电脑** | 在 Windows 下载上面的 IPA。按 Impactor 的 Windows 说明安装 iTunes，以便电脑识别 iPad。用 USB 连接并解锁 iPad，按提示信任电脑。在 Impactor 中选择自己的 iPad 和该 IPA，用自己的 Apple 开发签名完成安装。若系统要求，按提示启用开发者模式或信任对应的开发者。打开「轻连」时允许访问本地网络。[Impactor 项目与安装说明](https://github.com/claration/impactor) |
 | **iPad，有 Mac 和 Xcode** | 下载本仓库源码并解压，在 Xcode 打开 `iPad/client/Moonlight.xcodeproj`。选 **Moonlight** 的 iOS 目标，在 **Signing & Capabilities** 选择自己的 Team 和可用的 Bundle Identifier。连接并解锁 iPad，选它作为运行设备，点 **Run** 安装并启动。[Apple 真机运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices) |
 
 ## 第三步 · 配对并看到桌面
