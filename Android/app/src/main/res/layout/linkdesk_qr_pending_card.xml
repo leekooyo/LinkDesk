@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/qrPendingCard" android:orientation="vertical" android:visibility="gone"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#24313E"
+    android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginBottom="8dp"
+    android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="4dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/ldqr_pending" android:textStyle="bold" android:textSize="16sp" android:textColor="#F4F6FA" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/ldqr_disconnected" android:textColor="#D1DCE8" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:id="@+id/qrPendingTime" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textColor="#D1DCE8" />
+        <Button android:id="@+id/qrPendingDismiss" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/ldqr_dismiss" />
+    </LinearLayout>
+</LinearLayout>

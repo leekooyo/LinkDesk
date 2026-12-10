@@ -1,0 +1,36 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/deviceDetail" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="#10131A" android:visibility="gone">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <Button android:id="@+id/deviceBack" style="?android:attr/borderlessButtonStyle"
+                android:layout_width="48dp" android:layout_height="48dp" android:text="‹"
+                android:textSize="28sp" android:textColor="#F4F6FA" android:contentDescription="@string/linkdesk_back" />
+            <TextView android:id="@+id/detailStatus" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:paddingEnd="12dp" android:textSize="14sp" />
+            <TextView android:id="@+id/detailName" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="2"
+                android:ellipsize="end" android:textColor="#F4F6FA" android:textSize="22sp" />
+            <Button android:id="@+id/deviceMore" style="?android:attr/borderlessButtonStyle"
+                android:layout_width="48dp" android:layout_height="48dp" android:text="⋮"
+                android:textSize="24sp" android:textColor="#F4F6FA" android:contentDescription="@string/linkdesk_more" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:padding="16dp" android:gravity="center"
+            android:orientation="vertical" android:background="@drawable/linkdesk_device_cover">
+            <ImageView android:layout_width="108dp" android:layout_height="108dp"
+                android:importantForAccessibility="no" android:src="@drawable/ic_computer" />
+            <Button android:id="@+id/desktopAction" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:text="@string/linkdesk_enter_desktop" />
+        </LinearLayout>
+        <TextView android:id="@+id/detailHint" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textColor="#B8C3D2" android:text="@string/linkdesk_offline_hint" android:visibility="gone" />
+        <Button android:id="@+id/deviceApps" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="@string/linkdesk_published_apps" />
+    </LinearLayout>
+</ScrollView>

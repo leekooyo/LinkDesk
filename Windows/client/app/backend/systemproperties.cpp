@@ -292,20 +292,31 @@ void SystemProperties::rememberDevice(QString uuid)
 }
 
 #ifdef Q_OS_WIN32
-static QString serviceState(SC_HANDLE manager, const wchar_t* name)
+static QString serviceState(SC_HANDLE manager, const wchar_t* name, QString* state = nullptr)
 {
+    if (state) *state = QStringLiteral("unknown");
     if (!manager) return QStringLiteral("无法读取服务");
     SC_HANDLE service = OpenServiceW(manager, name, SERVICE_QUERY_STATUS);
     if (!service) {
-        return GetLastError() == ERROR_SERVICE_DOES_NOT_EXIST ?
-            QStringLiteral("未安装") : QStringLiteral("无法读取服务");
+        if (GetLastError() == ERROR_SERVICE_DOES_NOT_EXIST) {
+            if (state) *state = QStringLiteral("missing");
+            return QStringLiteral("未安装");
+        }
+        return QStringLiteral("无法读取服务");
     }
     SERVICE_STATUS status{};
     bool ok = QueryServiceStatus(service, &status);
     CloseServiceHandle(service);
     if (!ok) return QStringLiteral("状态未知");
-    if (status.dwCurrentState == SERVICE_RUNNING) return QStringLiteral("运行中");
-    if (status.dwCurrentState == SERVICE_STOPPED) return QStringLiteral("已停止");
+    if (status.dwCurrentState == SERVICE_RUNNING) {
+        if (state) *state = QStringLiteral("running");
+        return QStringLiteral("运行中");
+    }
+    if (status.dwCurrentState == SERVICE_STOPPED) {
+        if (state) *state = QStringLiteral("stopped");
+        return QStringLiteral("已停止");
+    }
+    if (state) *state = QStringLiteral("changing");
     return QStringLiteral("状态切换中");
 }
 #endif
@@ -315,7 +326,9 @@ QVariantMap SystemProperties::localHostInfo()
     QVariantMap info;
 #ifdef Q_OS_WIN32
     SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
-    info["sunshine"] = serviceState(manager, L"SunshineService");
+    QString sunshineState;
+    info["sunshine"] = serviceState(manager, L"SunshineService", &sunshineState);
+    info["sunshineState"] = sunshineState;
     info["tailscale"] = serviceState(manager, L"Tailscale");
     if (manager) CloseServiceHandle(manager);
 #endif

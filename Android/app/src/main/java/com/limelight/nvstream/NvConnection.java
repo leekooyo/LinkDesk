@@ -33,6 +33,7 @@ import com.limelight.nvstream.av.audio.AudioRenderer;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.HostHttpResponseException;
+import com.limelight.R;
 import com.limelight.nvstream.http.LimelightCryptoProvider;
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
@@ -48,10 +49,18 @@ public class NvConnection {
     private static Semaphore connectionAllowed = new Semaphore(1);
     private final boolean isMonkey;
     private final Context appContext;
+    private final boolean protectRunningApp;
 
     public NvConnection(Context appContext, ComputerDetails.AddressTuple host, int httpsPort, String uniqueId, StreamConfiguration config, LimelightCryptoProvider cryptoProvider, X509Certificate serverCert)
     {
+        this(appContext, host, httpsPort, uniqueId, config, cryptoProvider, serverCert, false);
+    }
+
+    public NvConnection(Context appContext, ComputerDetails.AddressTuple host, int httpsPort,
+                        String uniqueId, StreamConfiguration config, LimelightCryptoProvider cryptoProvider,
+                        X509Certificate serverCert, boolean protectRunningApp) {
         this.appContext = appContext;
+        this.protectRunningApp = protectRunningApp;
         this.cryptoProvider = cryptoProvider;
         this.uniqueId = uniqueId;
 
@@ -316,6 +325,10 @@ public class NvConnection {
                         return false;
                     }
                 } else {
+                    if (protectRunningApp) {
+                        context.connListener.displayMessage(appContext.getString(R.string.linkdesk_other_app_running));
+                        return false;
+                    }
                     return quitAndLaunch(h, context);
                 }
             } catch (HostHttpResponseException e) {

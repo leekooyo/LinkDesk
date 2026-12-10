@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:id="@+id/deviceList"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="#10131A">
     <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
@@ -25,6 +26,10 @@
             android:padding="12dp" android:scaleType="fitCenter"
             android:contentDescription="@string/linkdesk_add" android:src="@drawable/ic_add" />
     </LinearLayout>
+    <include layout="@layout/linkdesk_qr_pending_card" />
+    <TextView android:id="@+id/deviceCount" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:paddingBottom="8dp" android:textColor="#B8C3D2" android:textSize="14sp" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <FrameLayout android:id="@+id/pcFragmentContainer" android:layout_width="match_parent" android:layout_height="match_parent" />
         <RelativeLayout android:id="@+id/no_pc_found_layout" android:layout_gravity="center"
@@ -34,9 +39,15 @@
             <TextView android:id="@+id/searchTitle" android:layout_below="@id/pcs_loading"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
                 android:gravity="center" android:text="@string/searching_pc" android:textColor="#F4F6FA" android:textSize="18sp" />
-            <TextView android:layout_below="@id/searchTitle" android:layout_marginTop="8dp" android:gravity="center"
+            <TextView android:id="@+id/searchHint" android:layout_below="@id/searchTitle" android:layout_marginTop="8dp" android:gravity="center"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="@string/linkdesk_hint" android:textColor="#B8C3D2" android:textSize="14sp" />
+            <Button android:id="@+id/addFirstDevice" android:layout_below="@id/searchHint"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:layout_centerHorizontal="true"
+                android:text="@string/linkdesk_add_my_pc" />
         </RelativeLayout>
     </FrameLayout>
 </LinearLayout>
+    <include layout="@layout/linkdesk_device_detail" />
+</FrameLayout>

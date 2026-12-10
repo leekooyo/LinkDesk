@@ -29,6 +29,7 @@
 
 #if !TARGET_OS_TV
 #import "SettingsViewController.h"
+#import "LDQrScanViewController.h"
 #else
 #import <sys/utsname.h>
 #endif
@@ -560,6 +561,28 @@ static NSMutableSet* hostList;
 }
 
 - (void) addHostClicked {
+#if !TARGET_OS_TV
+    if ([LDQrScanViewController hasCamera]) {
+        UIAlertController *choice = [UIAlertController alertControllerWithTitle:@"Add a Computer"
+                                                                       message:nil preferredStyle:UIAlertControllerStyleAlert];
+        [choice addAction:[UIAlertAction actionWithTitle:@"Scan a computer invitation" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            (void)action;
+            LDQrScanViewController *scanner = [LDQrScanViewController new];
+            scanner.modalPresentationStyle = UIModalPresentationFullScreen;
+            [[self activeViewController] presentViewController:scanner animated:YES completion:nil];
+        }]];
+        [choice addAction:[UIAlertAction actionWithTitle:@"Add by address" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            (void)action; [self addHostManually];
+        }]];
+        [choice addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+        [[self activeViewController] presentViewController:choice animated:YES completion:nil];
+        return;
+    }
+#endif
+    [self addHostManually];
+}
+
+- (void) addHostManually {
     Log(LOG_D, @"Clicked add host");
     UIAlertController* alertController = [UIAlertController alertControllerWithTitle:@"Add Host Manually" message:@"If Moonlight doesn't find your local gaming PC automatically,\nenter the IP address of your PC" preferredStyle:UIAlertControllerStyleAlert];
     [alertController addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];

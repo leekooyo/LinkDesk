@@ -3,6 +3,8 @@ package com.limelight;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.util.List;
+import java.util.Objects;
 
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.crypto.AndroidCryptoProvider;
@@ -23,6 +25,11 @@ import com.limelight.preferences.StreamSettings;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.Dialog;
+import com.limelight.utils.DesktopBinding;
+import com.limelight.utils.QrPendingNotice;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
@@ -30,6 +37,7 @@ import com.limelight.utils.UiHelper;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.app.Service;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -47,6 +55,9 @@ import android.view.View;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.View.OnClickListener;
 import android.widget.AbsListView;
+import android.widget.Button;
+import android.widget.PopupMenu;
+import android.widget.TextView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ImageButton;
@@ -61,6 +72,11 @@ import javax.microedition.khronos.opengles.GL10;
 
 public class PcView extends Activity implements AdapterFragmentCallbacks {
     private RelativeLayout noPcFoundLayout;
+    private String detailUuid;
+    private int desktopRequest;
+    private boolean loadingDesktop, pairing;
+    private static final String DESKTOP_BINDINGS = "linkdesk_desktop_bindings";
+
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
@@ -120,6 +136,51 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
 
+    private static final int ADD_QR_REQUEST = 0x5141;
+    private final Handler qrUi = new Handler(Looper.getMainLooper());
+    // No persistent state, network request, discovery record or authorized device is created by scanning.
+    private QrPendingNotice pendingQr;
+    private final Runnable qrTick = this::renderQrNotice;
+
+    private void showAddChoices() {
+        if (BuildConfig.ROOT_BUILD || Build.VERSION.SDK_INT < 24 ||
+                !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA)) {
+            startActivity(new Intent(this, AddComputerManually.class));
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.linkdesk_add_my_pc)
+                .setItems(new CharSequence[]{getText(R.string.ldqr_scan), getText(R.string.ldqr_manual)}, (d, i) -> {
+                    if (i == 0) startActivityForResult(new Intent().setClassName(this,
+                            "com.limelight.qrproduct.AddQrActivity"), ADD_QR_REQUEST);
+                    else startActivity(new Intent(this, AddComputerManually.class));
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    @Override protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req != ADD_QR_REQUEST || result != RESULT_OK || data == null) return;
+        pendingQr = QrPendingNotice.fromResult(data.getLongExtra(QrPendingNotice.EXPIRY, -1),
+                data.getLongExtra(QrPendingNotice.DEADLINE, -1), System.currentTimeMillis(), SystemClock.elapsedRealtime());
+        if (pendingQr == null) Toast.makeText(this, R.string.ldqr_expired, Toast.LENGTH_SHORT).show();
+        renderQrNotice();
+    }
+
+    private void renderQrNotice() {
+        qrUi.removeCallbacks(qrTick);
+        View card = findViewById(R.id.qrPendingCard);
+        if (card == null) return;
+        long remaining = pendingQr == null ? 0 :
+                pendingQr.remainingSeconds(System.currentTimeMillis(), SystemClock.elapsedRealtime());
+        card.setVisibility(remaining == 0 ? View.GONE : View.VISIBLE);
+        if (remaining == 0) {
+            if (pendingQr != null && inForeground) Toast.makeText(this, R.string.ldqr_expired, Toast.LENGTH_SHORT).show();
+            pendingQr = null;
+            return;
+        }
+        ((TextView) findViewById(R.id.qrPendingTime)).setText(getString(R.string.ldqr_time, remaining));
+        if (inForeground) qrUi.postDelayed(qrTick, 500);
+    }
+
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
 
@@ -147,13 +208,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 startActivity(new Intent(PcView.this, StreamSettings.class));
             }
         });
-        addComputerButton.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(PcView.this, AddComputerManually.class);
-                startActivity(i);
-            }
-        });
+        addComputerButton.setOnClickListener(v -> showAddChoices());
+        findViewById(R.id.qrPendingDismiss).setOnClickListener(v -> { pendingQr = null; renderQrNotice(); });
+        renderQrNotice();
         helpButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -179,12 +236,40 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         else {
             noPcFoundLayout.setVisibility(View.INVISIBLE);
         }
+        findViewById(R.id.addFirstDevice).setOnClickListener(v -> addComputerButton.performClick());
+        findViewById(R.id.deviceBack).setOnClickListener(v -> closeDevice());
+        findViewById(R.id.desktopAction).setOnClickListener(v -> {
+            ComputerDetails pc = selectedDevice();
+            if (pc == null) return;
+            if (pc.state == ComputerDetails.State.OFFLINE) doWakeOnLan(pc);
+            else if (pc.pairState != PairState.PAIRED) doPair(pc);
+            else findDesktop(pc, false);
+        });
+        findViewById(R.id.deviceApps).setOnClickListener(v -> {
+            ComputerDetails pc = selectedDevice();
+            if (isDesktopAvailable(pc)) doAppList(pc, false, false);
+        });
+        findViewById(R.id.deviceMore).setOnClickListener(this::showDeviceMenu);
+        refreshDevice();
         pcGridAdapter.notifyDataSetChanged();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("linkdesk_detail_uuid", detailUuid);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (detailUuid != null) closeDevice();
+        else super.onBackPressed();
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) detailUuid = savedInstanceState.getString("linkdesk_detail_uuid");
 
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
@@ -307,6 +392,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         UiHelper.showDecoderCrashDialog(this);
 
         inForeground = true;
+        renderQrNotice();
         startComputerUpdates();
     }
 
@@ -315,7 +401,11 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         super.onPause();
 
         inForeground = false;
+        qrUi.removeCallbacks(qrTick);
         stopComputerUpdates(false);
+        desktopRequest++;
+        loadingDesktop = false;
+        if (completeOnCreateCalled) refreshDevice();
     }
 
     @Override
@@ -331,7 +421,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         // Call superclass
         super.onCreateContextMenu(menu, v, menuInfo);
-                
+
         AdapterContextMenuInfo info = (AdapterContextMenuInfo) menuInfo;
         ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(info.position);
 
@@ -402,6 +492,10 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             return;
         }
 
+        if (pairing) return;
+        pairing = true;
+        final boolean startedInDeviceDetail = computer.uuid.equals(detailUuid);
+        refreshDevice();
         Toast.makeText(PcView.this, getResources().getString(R.string.pairing), Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override
@@ -479,16 +573,15 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
+                        pairing = false;
+                        refreshDevice();
                         if (toastMessage != null) {
                             Toast.makeText(PcView.this, toastMessage, Toast.LENGTH_LONG).show();
                         }
 
-                        if (toastSuccess) {
-                            // Open the app list after a successful pairing attempt
+                        if (toastSuccess && !startedInDeviceDetail && detailUuid == null && inForeground && !isFinishing()) {
                             doAppList(computer, true, false);
-                        }
-                        else {
-                            // Start polling again if we're still in the foreground
+                        } else {
                             startComputerUpdates();
                         }
                     }
@@ -679,9 +772,11 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 return super.onContextItemSelected(item);
         }
     }
-    
+
     private void removeComputer(ComputerDetails details) {
         managerBinder.removeComputer(details);
+        getSharedPreferences(DESKTOP_BINDINGS, MODE_PRIVATE).edit().remove(details.uuid).apply();
+        if (details.uuid.equals(detailUuid)) closeDevice();
 
         new DiskAssetLoader(this).deleteAssetsForComputer(details.uuid);
 
@@ -694,13 +789,14 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         for (int i = 0; i < pcGridAdapter.getCount(); i++) {
             ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(i);
 
-            if (details.equals(computer.details)) {
+            if (details.uuid.equals(computer.details.uuid)) {
                 // Disable or delete shortcuts referencing this PC
                 shortcutHelper.disableComputerShortcut(details,
                         getResources().getString(R.string.scut_deleted_pc));
 
                 pcGridAdapter.removeComputer(computer);
                 pcGridAdapter.notifyDataSetChanged();
+                refreshDevice();
 
                 if (pcGridAdapter.getCount() == 0) {
                     // Show the "Discovery in progress" view
@@ -711,7 +807,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             }
         }
     }
-    
+
     private void updateComputer(ComputerDetails details) {
         ComputerObject existingEntry = null;
 
@@ -739,6 +835,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         // Notify the view that the data has changed
         pcGridAdapter.notifyDataSetChanged();
+        refreshDevice();
     }
 
     @Override
@@ -754,20 +851,171 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             public void onItemClick(AdapterView<?> arg0, View arg1, int pos,
                                     long id) {
                 ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(pos);
-                if (computer.details.state == ComputerDetails.State.UNKNOWN ||
-                    computer.details.state == ComputerDetails.State.OFFLINE) {
-                    // Open the context menu if a PC is offline or refreshing
-                    openContextMenu(arg1);
-                } else if (computer.details.pairState != PairState.PAIRED) {
-                    // Pair an unpaired machine by default
-                    doPair(computer.details);
-                } else {
-                    doAppList(computer.details, false, false);
-                }
+                detailUuid = computer.details.uuid;
+                refreshDevice();
+                findViewById(R.id.deviceBack).requestFocus();
             }
         });
         UiHelper.applyStatusBarPadding(listView);
         registerForContextMenu(listView);
+    }
+
+    private ComputerDetails selectedDevice() {
+        if (detailUuid == null || pcGridAdapter == null) return null;
+        for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+            ComputerDetails pc = ((ComputerObject) pcGridAdapter.getItem(i)).details;
+            if (detailUuid.equals(pc.uuid)) return pc;
+        }
+        return null;
+    }
+
+    private void closeDevice() {
+        detailUuid = null;
+        desktopRequest++;
+        loadingDesktop = false;
+        refreshDevice();
+    }
+
+    private static boolean isDesktopAvailable(ComputerDetails pc) {
+        return pc != null && pc.state == ComputerDetails.State.ONLINE &&
+                pc.activeAddress != null && pc.pairState == PairState.PAIRED;
+    }
+
+    private void refreshDevice() {
+        View detail = findViewById(R.id.deviceDetail);
+        if (detail == null) return;
+        int online = 0;
+        for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+            if (((ComputerObject) pcGridAdapter.getItem(i)).details.state == ComputerDetails.State.ONLINE) online++;
+        }
+        ((TextView) findViewById(R.id.deviceCount)).setText(getString(R.string.linkdesk_online_count, online));
+        boolean showing = detailUuid != null;
+        findViewById(R.id.deviceList).setVisibility(showing ? View.GONE : View.VISIBLE);
+        detail.setVisibility(showing ? View.VISIBLE : View.GONE);
+        if (!showing) return;
+        ComputerDetails pc = selectedDevice();
+        boolean onlineNow = pc != null && pc.state == ComputerDetails.State.ONLINE && pc.activeAddress != null;
+        boolean offline = pc != null && pc.state == ComputerDetails.State.OFFLINE;
+        boolean paired = isDesktopAvailable(pc);
+        TextView name = findViewById(R.id.detailName);
+        name.setText(pc == null ? getString(R.string.linkdesk_computers) : pc.name);
+        TextView status = findViewById(R.id.detailStatus);
+        status.setText(onlineNow ? R.string.pcview_menu_header_online :
+                offline ? R.string.pcview_menu_header_offline : R.string.pcview_menu_header_unknown);
+        status.setTextColor(onlineNow ? 0xff8ee7bb : 0xffb8c3d2);
+        Button primary = findViewById(R.id.desktopAction);
+        primary.setText(loadingDesktop ? R.string.linkdesk_loading_desktop : pairing ? R.string.pairing :
+                offline ? R.string.pcview_menu_send_wol : paired ? R.string.linkdesk_enter_desktop :
+                onlineNow ? R.string.pcview_menu_pair_pc : R.string.pcview_menu_header_unknown);
+        primary.setEnabled(!loadingDesktop && !pairing &&
+                (onlineNow || (offline && pc.macAddress != null)));
+        TextView hint = findViewById(R.id.detailHint);
+        hint.setVisibility(offline && pc.macAddress == null ? View.VISIBLE : View.GONE);
+        findViewById(R.id.deviceApps).setEnabled(paired && !loadingDesktop && !pairing);
+        findViewById(R.id.deviceMore).setEnabled(pc != null && !loadingDesktop && !pairing);
+    }
+
+    private void showDeviceMenu(View anchor) {
+        ComputerDetails pc = selectedDevice();
+        if (pc == null) return;
+        PopupMenu menu = new PopupMenu(this, anchor);
+        if (isDesktopAvailable(pc)) {
+            menu.getMenu().add(R.string.linkdesk_choose_desktop).setOnMenuItemClickListener(item -> {
+                findDesktop(pc, true);
+                return true;
+            });
+        }
+        menu.getMenu().add(R.string.pcview_menu_details).setOnMenuItemClickListener(item -> {
+            Dialog.displayDialog(this, getString(R.string.title_details), pc.toString(), false);
+            return true;
+        });
+        menu.show();
+    }
+
+    private void findDesktop(ComputerDetails pc, boolean changeBinding) {
+        ComputerManagerService.ComputerManagerBinder binder = managerBinder;
+        if (loadingDesktop || binder == null || !isDesktopAvailable(pc)) return;
+        ComputerDetails snapshot = new ComputerDetails(pc);
+        loadingDesktop = true;
+        final int request = ++desktopRequest;
+        refreshDevice();
+        new Thread(() -> {
+            try {
+                NvHTTP host = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(snapshot),
+                        snapshot.httpsPort, binder.getUniqueId(), snapshot.serverCert,
+                        PlatformBinding.getCryptoProvider(this));
+                List<NvApp> apps = host.getAppList();
+                runOnUiThread(() -> {
+                    if (!finishDesktopRequest(request, snapshot)) return;
+                    handleDesktopApps(snapshot, apps, changeBinding);
+                });
+            } catch (IOException | XmlPullParserException e) {
+                LimeLog.warning("Unable to query published desktops: " + e);
+                runOnUiThread(() -> {
+                    if (finishDesktopRequest(request, snapshot)) {
+                        new AlertDialog.Builder(this).setMessage(R.string.linkdesk_desktop_load_failed)
+                                .setPositiveButton(android.R.string.ok, null).show();
+                    }
+                });
+            }
+        }, "LinkDeskDesktopLookup").start();
+    }
+
+    private boolean finishDesktopRequest(int request, ComputerDetails snapshot) {
+        if (request != desktopRequest || !inForeground || isFinishing()) return false;
+        loadingDesktop = false;
+        refreshDevice();
+        if (sameDesktopHost(snapshot, selectedDevice())) return true;
+        Toast.makeText(this, R.string.linkdesk_desktop_host_changed, Toast.LENGTH_LONG).show();
+        return false;
+    }
+
+    private static boolean sameDesktopHost(ComputerDetails loaded, ComputerDetails current) {
+        return isDesktopAvailable(current) && loaded.uuid.equals(current.uuid) &&
+                loaded.httpsPort == current.httpsPort &&
+                Objects.equals(loaded.activeAddress, current.activeAddress) &&
+                Objects.equals(loaded.serverCert, current.serverCert);
+    }
+
+    private void handleDesktopApps(ComputerDetails pc, List<NvApp> apps, boolean changeBinding) {
+        String binding = getSharedPreferences(DESKTOP_BINDINGS, MODE_PRIVATE).getString(pc.uuid, "");
+        NvApp saved = DesktopBinding.resolve(binding, apps);
+        if (!changeBinding && saved != null) {
+            launchDesktop(pc, saved, false);
+            return;
+        }
+        if (apps.isEmpty()) {
+            new AlertDialog.Builder(this).setMessage(R.string.linkdesk_no_desktop)
+                    .setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
+        CharSequence[] labels = new CharSequence[apps.size()];
+        for (int i = 0; i < apps.size(); i++) labels[i] = apps.get(i).getAppName();
+        new AlertDialog.Builder(this).setTitle(binding.isEmpty() || changeBinding ?
+                R.string.linkdesk_choose_desktop : R.string.linkdesk_desktop_missing)
+                .setItems(labels, (dialog, which) -> launchDesktop(pc, apps.get(which), true))
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void launchDesktop(ComputerDetails loaded, NvApp app, boolean remember) {
+        ComputerDetails pc = selectedDevice();
+        if (!inForeground || isFinishing() || managerBinder == null || !sameDesktopHost(loaded, pc)) {
+            Toast.makeText(this, R.string.linkdesk_desktop_host_changed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (remember) {
+            getSharedPreferences(DESKTOP_BINDINGS, MODE_PRIVATE).edit()
+                    .putString(pc.uuid, DesktopBinding.of(app)).apply();
+        }
+        if (pc.runningGameId != 0 && pc.runningGameId != app.getAppId()) {
+            new AlertDialog.Builder(this).setMessage(R.string.linkdesk_other_app_running)
+                    .setPositiveButton(R.string.linkdesk_published_apps, (dialog, which) -> doAppList(pc, false, true))
+                    .setNegativeButton(android.R.string.cancel, null).show();
+        } else {
+            Intent stream = ServerHelper.createStartIntent(this, app, pc, managerBinder);
+            stream.putExtra(Game.EXTRA_PROTECT_RUNNING_APP, true);
+            startActivity(stream);
+        }
     }
 
     public static class ComputerObject {

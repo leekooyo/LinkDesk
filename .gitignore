@@ -3,3 +3,6 @@
 /Windows/release/
 local.properties
 .DS_Store
+
+# Local QA state and credentials must never be published.
+/.local/

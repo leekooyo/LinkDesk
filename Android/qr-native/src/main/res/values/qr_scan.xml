@@ -1,0 +1,20 @@
+<resources>
+  <string name="scan_tag">LinkDesk / Add a computer</string>
+  <string name="scan_title">Scan the invitation on your computer</string>
+  <string name="scan_description">Scanning checks an invitation. It never opens a link or authorizes a computer.</string>
+  <string name="scan_idle">Camera is off. Have the invitation QR ready on your computer.</string>
+  <string name="scan_start">Start scanning</string>
+  <string name="scan_stop">Stop scanning</string>
+  <string name="scan_stopped">Scan stopped.</string>
+  <string name="scan_permission">Camera permission was not granted. No scan was performed.</string>
+  <string name="scan_guide">Keep the full QR code in view. The camera stops after 45 seconds.</string>
+  <string name="scan_timeout">Scan timed out. You can try again.</string>
+  <string name="scan_no_camera">No rear camera is available.</string>
+  <string name="scan_size">This camera has no supported preview size.</string>
+  <string name="scan_unavailable">Camera is unavailable. Try again later.</string>
+  <string name="scan_open_error">Could not open the camera. Check permission and try again.</string>
+  <string name="scan_interrupted">Camera preview was interrupted. Try again.</string>
+  <string name="scan_resume">Tap to restart scanning when ready.</string>
+  <string name="scan_closed">Camera is off.</string>
+  <string name="scan_invalid_frame">The image could not be read. Try scanning again.</string>
+</resources>

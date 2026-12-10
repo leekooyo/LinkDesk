@@ -655,6 +655,11 @@ public class NvHTTP {
                 }
                 break;
             case (XmlPullParser.TEXT):
+                // Indentation outside an App is legal, including in an empty app list.
+                if (currentTag.size() < 2 ||
+                        !currentTag.get(currentTag.size() - 2).equals("App") || appList.isEmpty()) {
+                    break;
+                }
                 NvApp app = appList.getLast();
                 if (currentTag.peek().equals("AppTitle")) {
                     app.setAppName(xpp.getText());

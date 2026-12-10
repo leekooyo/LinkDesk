@@ -1,5 +1,6 @@
 // LinkDesk iPad additions. GPL-3.0-or-later; see LICENSE.txt.
 #import "LDControls.h"
+#import "LDQrScanViewController.h"
 #import "../Network/LDEndpoint.h"
 #import "MainFrameViewController.h"
 #import "StreamFrameViewController.h"
@@ -193,6 +194,12 @@ static TemporaryHost *LDProbe(NSString *address, NSString *expected, NSData *cer
         });
     });
 }
+- (void)showQrScanner {
+    if (_busy || self.presentedViewController) return;
+    LDQrScanViewController *scanner = [LDQrScanViewController new];
+    scanner.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:scanner animated:YES completion:nil];
+}
 - (void)render {
     LDClear(_sidebar); LDClear(_detail);
     __weak LDDevices *weak = self;
@@ -206,7 +213,10 @@ static TemporaryHost *LDProbe(NSString *address, NSString *expected, NSData *cer
             [weak selectDevice:uid];
         })];
     }
-    [_sidebar addArrangedSubview:LDButton(@"＋ 添加设备",NO,^{ [weak editAddress:NO]; })];
+    if ([LDQrScanViewController hasCamera]) {
+        [_sidebar addArrangedSubview:LDButton(@"扫描电脑邀请", NO, ^{ [weak showQrScanner]; })];
+    }
+    [_sidebar addArrangedSubview:LDButton(@"＋ 手动添加设备",NO,^{ [weak editAddress:NO]; })];
     _sidebar.userInteractionEnabled = !_busy;
     _detail.userInteractionEnabled = !_busy;
     if (!_selected) {

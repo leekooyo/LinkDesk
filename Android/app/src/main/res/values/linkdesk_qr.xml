@@ -1,0 +1,11 @@
+<resources>
+  <string name="ldqr_scan">Scan a computer invitation</string>
+  <string name="ldqr_manual">Add by address</string>
+  <string name="ldqr_expired">Invitation expired. Generate a new code on the computer.</string>
+  <string name="ldqr_clock">Invitation lifetime is invalid. Check the clocks on both devices.</string>
+  <string name="ldqr_invalid">Not a LinkDesk invitation. Nothing was opened or added.</string>
+  <string name="ldqr_pending">Invitation scanned · Not authorized</string>
+  <string name="ldqr_disconnected">This version cannot send an approval request. No request was sent and no computer was added.</string>
+  <string name="ldqr_time">Expires in %1$d s</string>
+  <string name="ldqr_dismiss">Dismiss</string>
+</resources>

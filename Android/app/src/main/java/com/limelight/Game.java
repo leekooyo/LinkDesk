@@ -196,6 +196,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     public static final String EXTRA_PC_NAME = "PcName";
     public static final String EXTRA_APP_HDR = "HDR";
     public static final String EXTRA_SERVER_CERT = "ServerCert";
+    public static final String EXTRA_PROTECT_RUNNING_APP = "ProtectRunningApp";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -503,7 +504,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         conn = new NvConnection(getApplicationContext(),
                 new ComputerDetails.AddressTuple(host, port),
                 httpsPort, uniqueId, config,
-                sessionIdentity, serverCert);
+                sessionIdentity, serverCert, getIntent().getBooleanExtra(EXTRA_PROTECT_RUNNING_APP, false));
         controllerHandler = new ControllerHandler(this, conn, this, prefConfig);
         keyboardTranslator = new KeyboardTranslator();
 

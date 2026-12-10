@@ -1,0 +1,11 @@
+<resources>
+  <string name="ldqr_scan">扫描电脑邀请</string>
+  <string name="ldqr_manual">手动输入地址</string>
+  <string name="ldqr_expired">邀请已过期，请在电脑上生成新码。</string>
+  <string name="ldqr_clock">邀请时间无效，请检查两端时钟。</string>
+  <string name="ldqr_invalid">不是有效的轻连邀请，没有打开链接或添加设备。</string>
+  <string name="ldqr_pending">已扫码 · 未获授权</string>
+  <string name="ldqr_disconnected">此版本尚不能向电脑发送授权请求。本次未发出请求，也没有添加设备。</string>
+  <string name="ldqr_time">邀请剩余 %1$d 秒</string>
+  <string name="ldqr_dismiss">移除邀请</string>
+</resources>

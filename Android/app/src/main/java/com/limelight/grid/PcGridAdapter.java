@@ -66,6 +66,15 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         }
 
         txtView.setText(obj.details.name);
+        TextView status = parentView.findViewById(R.id.cardState);
+        if (obj.details.state == ComputerDetails.State.ONLINE) {
+            status.setText(R.string.pcview_menu_header_online);
+            status.setTextColor(0xff8ee7bb);
+        } else {
+            status.setText(obj.details.state == ComputerDetails.State.OFFLINE ?
+                    R.string.pcview_menu_header_offline : R.string.pcview_menu_header_unknown);
+            status.setTextColor(0xffb8c3d2);
+        }
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             txtView.setAlpha(1.0f);
         }

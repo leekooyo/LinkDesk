@@ -138,6 +138,8 @@
 		FBD349621A0089F6002D2A60 /* DataManager.m in Sources */ = {isa = PBXBuildFile; fileRef = FBD349611A0089F6002D2A60 /* DataManager.m */; };
 		FBDE86E019F7A837001C18A8 /* UIComputerView.m in Sources */ = {isa = PBXBuildFile; fileRef = FBDE86DF19F7A837001C18A8 /* UIComputerView.m */; };
 		FBDE86E619F82297001C18A8 /* UIAppView.m in Sources */ = {isa = PBXBuildFile; fileRef = FBDE86E519F82297001C18A8 /* UIAppView.m */; };
+		1D0000000000000000000014 /* LDQrScanViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000011 /* LDQrScanViewController.m */; };
+		1D0000000000000000000015 /* linkdesk_qr_contract.c in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000013 /* linkdesk_qr_contract.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -324,6 +326,10 @@
 		FBDE86DF19F7A837001C18A8 /* UIComputerView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = UIComputerView.m; sourceTree = "<group>"; };
 		FBDE86E419F82297001C18A8 /* UIAppView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = UIAppView.h; sourceTree = "<group>"; };
 		FBDE86E519F82297001C18A8 /* UIAppView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = UIAppView.m; sourceTree = "<group>"; };
+		1D0000000000000000000010 /* LDQrScanViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LDQrScanViewController.h; sourceTree = "<group>"; };
+		1D0000000000000000000011 /* LDQrScanViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LDQrScanViewController.m; sourceTree = "<group>"; };
+		1D0000000000000000000012 /* linkdesk_qr_contract.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = linkdesk_qr_contract.h; sourceTree = "<group>"; };
+		1D0000000000000000000013 /* linkdesk_qr_contract.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = linkdesk_qr_contract.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -578,6 +584,10 @@
 				FB89462419F646E200339C8A /* MainFrameViewController.h */,
 				FB89462519F646E200339C8A /* MainFrameViewController.m */,
 				1D0000000000000000000001 /* LDDevices.m */,
+				1D0000000000000000000010 /* LDQrScanViewController.h */,
+				1D0000000000000000000011 /* LDQrScanViewController.m */,
+				1D0000000000000000000012 /* linkdesk_qr_contract.h */,
+				1D0000000000000000000013 /* linkdesk_qr_contract.c */,
 				1D0000000000000000000003 /* LDKeyboardPanel.m */,
 				FB89462619F646E200339C8A /* StreamFrameViewController.h */,
 				FB89462719F646E200339C8A /* StreamFrameViewController.m */,
@@ -919,6 +929,8 @@
 				98D5856D1C0EA79600F6CC00 /* TemporaryHost.m in Sources */,
 				FB89463519F646E200339C8A /* MainFrameViewController.m in Sources */,
 				1D0000000000000000000002 /* LDDevices.m in Sources */,
+				1D0000000000000000000014 /* LDQrScanViewController.m in Sources */,
+				1D0000000000000000000015 /* linkdesk_qr_contract.c in Sources */,
 				1D0000000000000000000004 /* LDKeyboardPanel.m in Sources */,
 				FBD1C8E21A8AD71400C6703C /* Logger.m in Sources */,
 				FB1D599A1BBCCD7E00F482CA /* AppCollectionView.m in Sources */,

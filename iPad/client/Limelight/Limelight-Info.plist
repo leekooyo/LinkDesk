@@ -56,6 +56,8 @@
 	<array>
 		<string>_nvstream._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>轻连仅在你扫码时使用相机读取电脑邀请，不保存照片。 LinkDesk uses the camera only to read the invitation QR code.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Moonlight uses the local network to connect to your gaming PC for streaming.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

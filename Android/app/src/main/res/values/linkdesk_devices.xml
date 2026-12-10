@@ -1,0 +1,16 @@
+<resources>
+    <string name="linkdesk_online_count">Online devices: %1$d</string>
+    <string name="linkdesk_add_my_pc">Add my computer</string>
+    <string name="linkdesk_back">Back to devices</string>
+    <string name="linkdesk_more">More device actions</string>
+    <string name="linkdesk_enter_desktop">Enter Desktop</string>
+    <string name="linkdesk_published_apps">Published apps</string>
+    <string name="linkdesk_choose_desktop">Choose a published desktop entry</string>
+    <string name="linkdesk_loading_desktop">Checking published apps…</string>
+    <string name="linkdesk_no_desktop">No entries were published. Publish a desktop entry on the host and try again.</string>
+    <string name="linkdesk_desktop_load_failed">Could not load published apps. Check the host and try again.</string>
+    <string name="linkdesk_desktop_host_changed">The connection changed. Check the computer and try again.</string>
+    <string name="linkdesk_desktop_missing">Saved desktop is no longer listed. Choose a current entry.</string>
+    <string name="linkdesk_other_app_running">Another app is running. Open published apps to manage the session.</string>
+    <string name="linkdesk_offline_hint">This computer is offline. Check that it is on and that your network can reach it.</string>
+</resources>
